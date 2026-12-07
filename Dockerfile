@@ -1,20 +1,33 @@
-FROM golang:1.25 as builder
-RUN mkdir /go/src/gotrain
-WORKDIR /go/src/gotrain
+# syntax=docker/dockerfile:1
+
+FROM golang:1.27-alpine AS builder
+
+RUN apk add --no-cache build-base zeromq-dev
+
+WORKDIR /src
+
+# Download dependencies in a separate layer, so they are cached between builds
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+
 COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=1 go build -trimpath -tags timetzdata -ldflags '-s -w' -o /out/gotrain .
 
-RUN apt-get update -y
-RUN apt-get -y install libzmq3-dev
-RUN go get
-RUN go build -o /go/bin/gotrain
+FROM alpine:3
 
+# Only the ZeroMQ runtime library is needed; ca-certificates for reporting to Sentry over HTTPS
+RUN apk add --no-cache zeromq ca-certificates \
+ && adduser -D -H -u 10001 gotrain \
+ && mkdir /data && chown gotrain:gotrain /data
+
+COPY --from=builder /out/gotrain /usr/local/bin/gotrain
+
+USER gotrain
+ENV API_ADDRESS=:8080 \
+    STORES_LOCATION=/data/
+VOLUME /data
 EXPOSE 8080
-
-FROM debian
-RUN apt-get update -y
-RUN apt-get -y install libzmq3-dev
-COPY --from=builder /go/bin/gotrain /app/gotrain
-WORKDIR /
-RUN mkdir data
-RUN chmod +x /app/gotrain
-CMD ["/app/gotrain", "server"]
+ENTRYPOINT ["gotrain"]
+CMD ["server"]
