@@ -46,15 +46,19 @@ func serviceDetails(w http.ResponseWriter, r *http.Request) {
 
 // ServiceToJSON generates an interface (convertible to JSON) with all service details
 func ServiceToJSON(service models.Service, language string, verbose bool) map[string]interface{} {
+	linePresentation := models.GetLinePresentation(service.Company, service.LineNumber)
+
 	response := map[string]interface{}{
-		"id":             service.ID,
-		"timestamp":      service.Timestamp,
-		"service_date":   service.ServiceDate,
-		"service_number": service.ServiceNumber,
-		"type":           service.ServiceType,
-		"type_code":      service.ServiceTypeCode,
-		"line_number":    nullString(service.LineNumber),
-		"company":        service.Company,
+		"id":               service.ID,
+		"timestamp":        service.Timestamp,
+		"service_date":     service.ServiceDate,
+		"service_number":   service.ServiceNumber,
+		"type":             service.ServiceType,
+		"type_code":        service.ServiceTypeCode,
+		"line_number":      nullString(service.LineNumber),
+		"line_colour":      nullString(linePresentation.Colour),
+		"line_text_colour": nullString(linePresentation.TextColour),
+		"company":          service.Company,
 
 		"journey_planner":      service.JourneyPlanner,
 		"reservation_required": service.ReservationRequired,

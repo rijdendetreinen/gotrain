@@ -1,0 +1,7 @@
+.git
+.github
+Dockerfile
+.dockerignore
+*.md
+data
+config/config.yaml

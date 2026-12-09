@@ -137,6 +137,22 @@ SOURCE_ENVELOPES_DEPARTURES=/RIG/InfoPlusDVSInterface4
 SOURCE_ENVELOPES_SERVICES=/RIG/InfoPlusRITInterface2
 ```
 
+### Line colours (optional)
+
+GoTrain can add the presentation of a line (`line_colour` and `line_text_colour`, hex RGB values
+without `#`) to departures, arrivals and services. Provide a CSV file and set `lines.presentation_file`
+(or `LINES_PRESENTATION_FILE`) to its path. See `config/line_presentation.example.csv` for the format:
+
+```csv
+line_number,company,colour,text_colour
+IC5,,a70d17,ffffff
+IC23,NS,ed1064,ffffff
+```
+
+Lines are matched on line number. The `company` column is optional; when filled in, the row only applies to
+services of that company, and takes precedence over a row without a company. When no file is configured,
+or a line is not listed, both fields are `null`.
+
 Usage
 -----
 

@@ -9,6 +9,8 @@ api:
   address: ":8080"
 stores:
   location: /var/cache/gotrain
+#lines:
+#  presentation_file: /etc/gotrain/line_presentation.csv
 archive:
   address: :6379
   password: ""
