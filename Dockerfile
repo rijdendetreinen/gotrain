@@ -23,10 +23,13 @@ RUN apk add --no-cache zeromq ca-certificates \
  && mkdir /data && chown gotrain:gotrain /data
 
 COPY --from=builder /out/gotrain /usr/local/bin/gotrain
+# Default line colours; mount another file over it (or set LINES_PRESENTATION_FILE) to override
+COPY config/line_presentation.example.csv /etc/gotrain/line_presentation.csv
 
 USER gotrain
 ENV API_ADDRESS=:8080 \
-    STORES_LOCATION=/data/
+    STORES_LOCATION=/data/ \
+    LINES_PRESENTATION_FILE=/etc/gotrain/line_presentation.csv
 VOLUME /data
 EXPOSE 8080
 ENTRYPOINT ["gotrain"]
