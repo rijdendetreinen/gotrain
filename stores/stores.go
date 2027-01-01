@@ -84,13 +84,13 @@ func (downtimeDetection DowntimeDetectionConfig) CurrentMinimumAverage(currentTi
 	return downtimeDetection.MinAverage
 }
 
-// isNewYearsEve returns whether the time is between December 31, 20:00 and January 1, 02:00.
-// Almost no trains are running during this period, so receiving no messages does not indicate downtime.
+// isNewYearsEve returns whether the time is between December 31, 20:00 and January 1, 03:00.
+// Almost no trains are running until approximately 02:00 (plus some margin for the service to resume), so receiving no messages does not indicate downtime.
 func isNewYearsEve(currentTime time.Time) bool {
 	_, month, day := currentTime.Date()
 
 	return (month == time.December && day == 31 && currentTime.Hour() >= 20) ||
-		(month == time.January && day == 1 && currentTime.Hour() < 2)
+		(month == time.January && day == 1 && currentTime.Hour() < 3)
 }
 
 // ResetCounters resets all store counters

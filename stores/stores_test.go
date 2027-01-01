@@ -302,17 +302,17 @@ func TestNightDowntimeThreshold(t *testing.T) {
 	}{
 		{time.Date(2019, time.January, 1, 13, 40, 0, 0, time.UTC), 12.34},
 		{time.Date(2019, time.January, 2, 1, 40, 0, 0, time.UTC), 12.34},
-		// No minimum between December 31, 20:00 and January 1, 02:00:
+		// No minimum between December 31, 20:00 and January 1, 03:00:
 		{time.Date(2018, time.December, 30, 23, 0, 0, 0, time.UTC), 12.34},
 		{time.Date(2018, time.December, 31, 1, 0, 0, 0, time.UTC), 12.34},
 		{time.Date(2018, time.December, 31, 19, 59, 59, 0, time.UTC), 12.34},
 		{time.Date(2018, time.December, 31, 20, 0, 0, 0, time.UTC), 0},
 		{time.Date(2018, time.December, 31, 23, 59, 59, 0, time.UTC), 0},
 		{time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC), 0},
-		{time.Date(2019, time.January, 1, 1, 59, 59, 0, time.UTC), 0},
-		{time.Date(2019, time.January, 1, 2, 0, 0, 0, time.UTC), 4.56},
+		{time.Date(2019, time.January, 1, 2, 59, 59, 0, time.UTC), 0},
+		{time.Date(2019, time.January, 1, 3, 0, 0, 0, time.UTC), 4.56},
 		{time.Date(2019, time.January, 31, 20, 0, 0, 0, time.UTC), 12.34},
-		{time.Date(2019, time.January, 1, 2, 40, 0, 0, time.UTC), 4.56},
+		{time.Date(2019, time.January, 2, 2, 40, 0, 0, time.UTC), 4.56},
 		{time.Date(2019, time.January, 1, 4, 0, 0, 0, time.UTC), 4.56},
 		{time.Date(2019, time.January, 1, 5, 0, 0, 0, time.UTC), 12.34},
 	}
@@ -344,8 +344,8 @@ func TestNewYearsEveStatus(t *testing.T) {
 		status string
 	}{
 		{time.Date(2018, time.December, 31, 20, 0, 0, 0, time.UTC), StatusUp},
-		{time.Date(2019, time.January, 1, 1, 59, 59, 0, time.UTC), StatusUp},
-		{time.Date(2019, time.January, 1, 2, 0, 0, 0, time.UTC), StatusDown},
+		{time.Date(2019, time.January, 1, 2, 59, 59, 0, time.UTC), StatusUp},
+		{time.Date(2019, time.January, 1, 3, 0, 0, 0, time.UTC), StatusDown},
 	}
 
 	for _, table := range tables {
