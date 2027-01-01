@@ -88,10 +88,14 @@ func departuresToJSON(departures []models.Departure, language string, verbose bo
 }
 
 func departureToJSON(departure models.Departure, language string, verbose bool, service *models.Service) map[string]interface{} {
+	linePresentation := models.GetLinePresentation(departure.Company, departure.LineNumber)
+
 	response := map[string]interface{}{
 		"service_id":               departure.ServiceID,
 		"name":                     nullString(departure.ServiceName),
 		"line_number":              nullString(departure.LineNumber),
+		"line_colour":              nullString(linePresentation.Colour),
+		"line_text_colour":         nullString(linePresentation.TextColour),
 		"timestamp":                departure.Timestamp,
 		"status":                   departure.Status,
 		"service_date":             departure.ServiceDate,

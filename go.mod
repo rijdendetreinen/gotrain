@@ -1,8 +1,6 @@
 module github.com/rijdendetreinen/gotrain
 
-go 1.24.1
-
-toolchain go1.24.2
+go 1.27
 
 require (
 	github.com/beevik/etree v1.6.0

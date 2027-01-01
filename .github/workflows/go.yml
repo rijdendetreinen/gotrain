@@ -17,15 +17,13 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version: ^1.25
-      id: go
-    
+        go-version-file: go.mod
+
     - name: Install libzmq
-      run: sudo apt-get install libzmq3-dev
+      run: sudo apt-get update && sudo apt-get install -y libzmq3-dev
 
     - name: Get dependencies
-      run: |
-        go get -v -t ./...
+      run: go mod download
 
     - name: Build
       run: go build -v .

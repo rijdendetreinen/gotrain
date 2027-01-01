@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/rijdendetreinen/gotrain/api"
+	"github.com/rijdendetreinen/gotrain/models"
 	"github.com/rijdendetreinen/gotrain/prometheus_interface"
 	"github.com/rijdendetreinen/gotrain/receiver"
 	"github.com/rijdendetreinen/gotrain/stores"
@@ -50,6 +51,7 @@ func startServer(cmd *cobra.Command) {
 	signal.Notify(signalChan, syscall.SIGTERM)
 
 	initStores()
+	initLinePresentations()
 
 	go func() {
 		sig := <-signalChan
@@ -136,6 +138,22 @@ func initStores() {
 		log.Info().Msg("Reading saved store contents...")
 		stores.LoadStores()
 	}
+}
+
+func initLinePresentations() {
+	path := viper.GetString("lines.presentation_file")
+	if path == "" {
+		log.Info().Msg("No line presentation file configured; line colours disabled")
+		return
+	}
+
+	count, err := models.LoadLinePresentationsFile(path)
+	if err != nil {
+		log.Error().Err(err).Str("file", path).Msg("Can't load line presentation file; line colours disabled")
+		return
+	}
+
+	log.Info().Str("file", path).Msgf("Loaded presentation of %d lines", count)
 }
 
 func shutdown() {

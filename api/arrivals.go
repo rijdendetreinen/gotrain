@@ -79,10 +79,14 @@ func arrivalsToJSON(arrivals []models.Arrival, language string) []map[string]int
 }
 
 func arrivalToJSON(arrival models.Arrival, language string) map[string]interface{} {
+	linePresentation := models.GetLinePresentation(arrival.Company, arrival.LineNumber)
+
 	response := map[string]interface{}{
 		"service_id":          arrival.ServiceID,
 		"name":                nullString(arrival.ServiceName),
 		"line_number":         nullString(arrival.LineNumber),
+		"line_colour":         nullString(linePresentation.Colour),
+		"line_text_colour":    nullString(linePresentation.TextColour),
 		"timestamp":           arrival.Timestamp,
 		"status":              arrival.Status,
 		"service_date":        arrival.ServiceDate,
