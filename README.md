@@ -95,8 +95,11 @@ The following endpoints are available:
 * `/v2/services/service/{service_number}/{date}` - Specific service details
 
 The full API documentation, including parameters and response formats, is included
-in the [GoTrain OpenAPI specification](openapi.yaml). Or check out the nicely
-formatted [GoTrain API on Apiary](https://rijdendetreinen.docs.apiary.io/).
+in the [GoTrain OpenAPI specification](openapi.yaml).
+
+Stations are identified by their standardized NS/ProRail station code (e.g. `UT`
+for Utrecht Centraal). You can find a list of all station codes on
+[Rijden de Treinen](https://www.rijdendetreinen.nl/en/open-data/stations).
 
 Archiver
 --------
