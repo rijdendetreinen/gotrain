@@ -308,6 +308,7 @@ components:
       properties:
         arrival_time:
           type: string
+          nullable: true
           format: date-time
         cancelled:
           type: boolean
@@ -316,22 +317,46 @@ components:
         delay:
           type: integer
           minimum: 0
+        line_number:
+          type: string
+          nullable: true
+          description: Line number, or `null` when unknown
+          example: IC5
+        line_colour:
+          type: string
+          nullable: true
+          description: Background colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: a70d17
+        line_text_colour:
+          type: string
+          nullable: true
+          description: Text colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: ffffff
+        name:
+          type: string
+          nullable: true
+          description: Name of the service, or `null` when the service has no name
         origin_actual:
           type: string
+          nullable: true
           example: Amsterdam Centraal
         origin_actual_codes:
           type: array
+          nullable: true
           items:
             type: string
             example: ASD
         origin_planned:
           type: string
+          nullable: true
           example: Alkmaar
         platform_actual:
           type: string
+          nullable: true
           example: 14
         platform_planned:
           type: string
+          nullable: true
           example: 13a
         platform_changed:
           type: boolean
@@ -367,6 +392,7 @@ components:
           example: IC
         via:
           type: string
+          nullable: true
           example: Haarlem, Schiphol
 
     Departure:
@@ -382,23 +408,48 @@ components:
           minimum: 0
         departure_time:
           type: string
+          nullable: true
           format: date-time
         destination_actual:
           type: string
+          nullable: true
           example: Amsterdam Centraal
         destination_actual_codes:
           type: array
+          nullable: true
           items:
             type: string
             example: ASD
         destination_planned:
           type: string
+          nullable: true
           example: Alkmaar
+        line_number:
+          type: string
+          nullable: true
+          description: Line number, or `null` when unknown
+          example: IC5
+        line_colour:
+          type: string
+          nullable: true
+          description: Background colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: a70d17
+        line_text_colour:
+          type: string
+          nullable: true
+          description: Text colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: ffffff
+        name:
+          type: string
+          nullable: true
+          description: Name of the service, or `null` when the service has no name
         platform_actual:
           type: string
+          nullable: true
           example: 14
         platform_planned:
           type: string
+          nullable: true
           example: 13a
         platform_changed:
           type: boolean
@@ -439,6 +490,7 @@ components:
           example: IC
         via:
           type: string
+          nullable: true
           example: Haarlem, Schiphol
         wings:
           type: array
@@ -449,15 +501,21 @@ components:
       type: object
       properties:
         destination_actual:
-          $ref: "#/components/schemas/StationObject"
+          type: string
+          example: Amsterdam Centraal
         destination_planned:
-          $ref: "#/components/schemas/StationObject"
+          type: string
+          example: Alkmaar
         material:
           type: array
           items:
             type: object
             properties:
               accessible:
+                type: boolean
+              added:
+                type: boolean
+              closed:
                 type: boolean
               destination:
                 type: string
@@ -467,7 +525,11 @@ components:
                 example: Den Haag Centraal
               number:
                 type: string
+                nullable: true
                 example: "4024"
+              position:
+                type: integer
+                minimum: 0
               remains_behind:
                 type: boolean
               type:
@@ -503,11 +565,13 @@ components:
                 minimum: 0
               arrival_platform:
                 type: string
+                nullable: true
                 example: "8"
               arrival_platform_changed:
                 type: boolean
               arrival_time:
                 type: string
+                nullable: true
                 format: date-time
               assistance_available:
                 type: boolean
@@ -518,11 +582,13 @@ components:
                 minimum: 0
               departure_platform:
                 type: string
+                nullable: true
                 example: "8"
               departure_platform_changed:
                 type: boolean
               departure_time:
                 type: string
+                nullable: true
                 format: date-time
 
     Service:
@@ -535,6 +601,21 @@ components:
           type: string
         journey_planner:
           type: boolean
+        line_number:
+          type: string
+          nullable: true
+          description: Line number, or `null` when unknown
+          example: IC5
+        line_colour:
+          type: string
+          nullable: true
+          description: Background colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: a70d17
+        line_text_colour:
+          type: string
+          nullable: true
+          description: Text colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: ffffff
         parts:
           type: array
           items:
@@ -559,12 +640,15 @@ components:
                       minimum: 0
                     arrival_platform_actual:
                       type: string
+                      nullable: true
                       example: "8"
                     arrival_platform_planned:
                       type: string
+                      nullable: true
                       example: "7"
                     arrival_time:
                       type: string
+                      nullable: true
                       format: date-time
                     assistance_available:
                       type: boolean
@@ -575,12 +659,15 @@ components:
                       minimum: 0
                     departure_platform_actual:
                       type: string
+                      nullable: true
                       example: "8"
                     departure_platform_planned:
                       type: string
+                      nullable: true
                       example: "7"
                     departure_time:
                       type: string
+                      nullable: true
                       format: date-time
                     do_not_board:
                       type: boolean
@@ -591,6 +678,10 @@ components:
                         properties:
                           accessible:
                             type: boolean
+                          added:
+                            type: boolean
+                          closed:
+                            type: boolean
                           destination:
                             type: string
                             example: Den Haag Centraal
@@ -599,6 +690,7 @@ components:
                             example: GVC
                           number:
                             type: string
+                            nullable: true
                             example: "4024"
                           position:
                             type: integer
@@ -608,6 +700,11 @@ components:
                           type:
                             type: string
                             example: ICM-3
+                    recognizable_destination:
+                      type: object
+                      nullable: true
+                      allOf:
+                        - $ref: "#/components/schemas/StationObject"
                     remarks:
                       type: array
                       items:
@@ -642,6 +739,8 @@ components:
             type: string
         reservation_required:
           type: boolean
+        special_ticket:
+          type: boolean
         with_supplement:
           type: boolean
         service_date:
@@ -675,6 +774,9 @@ components:
         long:
           type: string
           example: Den Haag Centraal
+        uic:
+          type: string
+          description: UIC code of the station
 
 
     SystemStatus:
@@ -720,6 +822,9 @@ components:
             duplicate:
               type: integer
               minimum: 0
+            outdated:
+              type: integer
+              minimum: 0
             too_late:
               type: integer
               minimum: 0
@@ -734,4 +839,5 @@ components:
         average_messages:
           type: number
           format: float
-          minimum: 0
+          minimum: -1
+          description: Average number of processed messages per second, or `-1` when there is not enough data yet
