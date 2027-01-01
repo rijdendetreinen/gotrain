@@ -316,6 +316,25 @@ components:
         delay:
           type: integer
           minimum: 0
+        line_number:
+          type: string
+          nullable: true
+          description: Line number, or `null` when unknown
+          example: IC5
+        line_colour:
+          type: string
+          nullable: true
+          description: Background colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: a70d17
+        line_text_colour:
+          type: string
+          nullable: true
+          description: Text colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: ffffff
+        name:
+          type: string
+          nullable: true
+          description: Name of the service, or `null` when the service has no name
         origin_actual:
           type: string
           example: Amsterdam Centraal
@@ -394,6 +413,25 @@ components:
         destination_planned:
           type: string
           example: Alkmaar
+        line_number:
+          type: string
+          nullable: true
+          description: Line number, or `null` when unknown
+          example: IC5
+        line_colour:
+          type: string
+          nullable: true
+          description: Background colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: a70d17
+        line_text_colour:
+          type: string
+          nullable: true
+          description: Text colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: ffffff
+        name:
+          type: string
+          nullable: true
+          description: Name of the service, or `null` when the service has no name
         platform_actual:
           type: string
           example: 14
@@ -449,15 +487,21 @@ components:
       type: object
       properties:
         destination_actual:
-          $ref: "#/components/schemas/StationObject"
+          type: string
+          example: Amsterdam Centraal
         destination_planned:
-          $ref: "#/components/schemas/StationObject"
+          type: string
+          example: Alkmaar
         material:
           type: array
           items:
             type: object
             properties:
               accessible:
+                type: boolean
+              added:
+                type: boolean
+              closed:
                 type: boolean
               destination:
                 type: string
@@ -468,6 +512,9 @@ components:
               number:
                 type: string
                 example: "4024"
+              position:
+                type: integer
+                minimum: 0
               remains_behind:
                 type: boolean
               type:
@@ -535,6 +582,21 @@ components:
           type: string
         journey_planner:
           type: boolean
+        line_number:
+          type: string
+          nullable: true
+          description: Line number, or `null` when unknown
+          example: IC5
+        line_colour:
+          type: string
+          nullable: true
+          description: Background colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: a70d17
+        line_text_colour:
+          type: string
+          nullable: true
+          description: Text colour of the line (hex RGB value without `#`), or `null` when unknown or when line colours are not configured
+          example: ffffff
         parts:
           type: array
           items:
@@ -591,6 +653,10 @@ components:
                         properties:
                           accessible:
                             type: boolean
+                          added:
+                            type: boolean
+                          closed:
+                            type: boolean
                           destination:
                             type: string
                             example: Den Haag Centraal
@@ -608,6 +674,11 @@ components:
                           type:
                             type: string
                             example: ICM-3
+                    recognizable_destination:
+                      type: object
+                      nullable: true
+                      allOf:
+                        - $ref: "#/components/schemas/StationObject"
                     remarks:
                       type: array
                       items:
@@ -642,6 +713,8 @@ components:
             type: string
         reservation_required:
           type: boolean
+        special_ticket:
+          type: boolean
         with_supplement:
           type: boolean
         service_date:
@@ -675,6 +748,9 @@ components:
         long:
           type: string
           example: Den Haag Centraal
+        uic:
+          type: string
+          description: UIC code of the station
 
 
     SystemStatus:
