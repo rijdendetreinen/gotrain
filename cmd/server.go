@@ -60,7 +60,11 @@ func startServer(cmd *cobra.Command) {
 	receiver.ProcessStores = true
 	receiver.ArchiveServices = false
 
-	go receiver.ReceiveData(exitReceiverChannel)
+	if useNats() {
+		go receiver.ReceiveStream(exitReceiverChannel)
+	} else {
+		go receiver.ReceiveData(exitReceiverChannel)
+	}
 
 	apiAddress := viper.GetString("api.address")
 	go api.ServeAPI(apiAddress, exitRestAPI)

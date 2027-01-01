@@ -55,7 +55,11 @@ func startArchiver(cmd *cobra.Command) {
 	receiver.ProcessStores = false
 	receiver.ArchiveServices = true
 
-	go receiver.ReceiveData(exitArchiverReceiverChannel)
+	if useNats() {
+		go receiver.ArchiveStream(exitArchiverReceiverChannel)
+	} else {
+		go receiver.ReceiveData(exitArchiverReceiverChannel)
+	}
 
 	<-shutdownArchiverFinished
 	log.Warn().Msg("Exiting")

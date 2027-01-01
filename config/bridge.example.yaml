@@ -1,0 +1,20 @@
+---
+# Configuration for gotrain-bridge. Save as /etc/gotrain/bridge.yaml
+# Every setting can also be set as environment variable, e.g. SOURCE_SERVER or NATS_URL
+source:
+  server: tcp://127.0.0.1:12345 # Connect directly to the NDOV server, not to a local proxy
+  envelopes:
+    arrivals: "/RIG/InfoPlusDASInterface4"
+    departures: "/RIG/InfoPlusDVSInterface4"
+    services: "/RIG/InfoPlusRITInterface5"
+nats:
+  url: nats://127.0.0.1:4222
+#  credentials: /etc/gotrain/nats.creds
+#bridge:
+#  id: bridge-1 # Default: hostname. Should be unique when running multiple bridges
+#  replicas: 1 # Number of NATS servers that store the messages
+#  buffer: 100000 # Number of messages to keep in memory when NATS is unavailable
+#  retention: # Must be longer than nats.replay of the GoTrain servers
+#    arrivals: 6h
+#    departures: 6h
+#    services: 72h

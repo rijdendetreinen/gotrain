@@ -5,3 +5,4 @@ Dockerfile
 *.md
 data
 config/config.yaml
+config/bridge.yaml

@@ -12,7 +12,9 @@
 *.out
 
 config/config.yaml
+config/bridge.yaml
 
 gotrain
+/gotrain-bridge
 data/
 dist/

@@ -44,6 +44,7 @@ type Store struct {
 	MessagesAverage   float64
 	LastStatusChange  time.Time
 	DowntimeDetection DowntimeDetectionConfig
+	history           historyState
 }
 
 // Counters stores some interesting counters for a store
@@ -156,6 +157,11 @@ func (store *Store) newMeasurement(time time.Time) {
 
 // Update the store status based on the current messagesAverage
 func (store *Store) updateStatus(currentTime time.Time) {
+	if history, ok := store.history.get(); ok {
+		store.updateStatusFromHistory(history, currentTime)
+		return
+	}
+
 	// Determine whether we are currently receiving messages:
 	isReceiving := store.MessagesAverage >= store.DowntimeDetection.CurrentMinimumAverage(currentTime)
 
@@ -216,8 +222,14 @@ func InitializeStores() *StoreCollection {
 	return &Stores
 }
 
+// cleanUpLock prevents that multiple clean-ups run at the same time
+var cleanUpLock sync.Mutex
+
 // CleanUp cleans all stores and removes outdated items
 func CleanUp() {
+	cleanUpLock.Lock()
+	defer cleanUpLock.Unlock()
+
 	currentTime := time.Now()
 
 	Stores.ArrivalStore.CleanUp(currentTime)

@@ -36,22 +36,26 @@ func Connect() error {
 	return result.Err()
 }
 
-// ProcessService adds a service object to the queue
+// ProcessService adds a service object to the queue. Errors are logged, and the service is lost.
 func ProcessService(service models.Service) {
-	serviceJSON, _ := json.Marshal(serviceToJSON(service))
-
-	if serviceJSON != nil {
-		result := redisDb.LPush(ctx, "services", string(serviceJSON))
-		err := result.Err()
-
-		if err != nil {
-			log.Error().
-				Err(err).
-				Str("ServiceID", service.ID).
-				Str("ProductID", service.ProductID).
-				Msg("Archiver: could not add service to queue")
-		}
+	if err := PushService(service); err != nil {
+		log.Error().
+			Err(err).
+			Str("ServiceID", service.ID).
+			Str("ProductID", service.ProductID).
+			Msg("Archiver: could not add service to queue")
 	}
+}
+
+// PushService adds a service object to the queue
+func PushService(service models.Service) error {
+	serviceJSON, err := json.Marshal(serviceToJSON(service))
+
+	if err != nil {
+		return err
+	}
+
+	return redisDb.LPush(ctx, "services", string(serviceJSON)).Err()
 }
 
 func serviceToJSON(service models.Service) map[string]interface{} {

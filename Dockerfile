@@ -13,7 +13,18 @@ RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=1 go build -trimpath -tags timetzdata -ldflags '-s -w' -o /out/gotrain .
+    CGO_ENABLED=1 go build -trimpath -tags timetzdata -ldflags '-s -w' -o /out/ . ./cmd/gotrain-bridge
+
+# The bridge has its own image: docker build --target bridge .
+FROM alpine:3 AS bridge
+
+RUN apk add --no-cache zeromq \
+ && adduser -D -H -u 10001 gotrain
+
+COPY --from=builder /out/gotrain-bridge /usr/local/bin/gotrain-bridge
+
+USER gotrain
+ENTRYPOINT ["gotrain-bridge"]
 
 FROM alpine:3
 

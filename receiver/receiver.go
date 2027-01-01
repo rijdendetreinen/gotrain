@@ -85,90 +85,108 @@ func listen(subscriber *zmq4.Socket, envelopes map[string]string, exit chan bool
 			}
 
 			envelope := string(msg[0])
+			system := ""
 
-			// Decompress message:
-			message, err := gunzip(msg[1])
-
-			if err != nil {
-				log.Error().
-					Err(err).
-					Str("envelope", envelope).
-					Str("message", string(msg[1])).
-					Msg("Error decompressing message. Message ignored")
-			} else {
-				switch {
-				case strings.HasPrefix(envelope, envelopes["departures"]):
-					departure, err := parsers.ParseDvsMessage(message)
-
-					if err != nil {
-						log.Error().Err(err).Msg("Could not parse departure message")
-						stores.Stores.DepartureStore.Counters.Error++
-					} else {
-						if ProcessStores {
-							stores.Stores.DepartureStore.ProcessDeparture(departure)
-						}
-
-						log.Debug().
-							Str("ProductID", departure.ProductID).
-							Str("DepartureID", departure.ID).
-							Msg("Departure received")
-					}
-
-				case strings.HasPrefix(envelope, envelopes["arrivals"]):
-					arrival, err := parsers.ParseDasMessage(message)
-
-					if err != nil {
-						log.Error().Err(err).Msg("Could not parse arrival message")
-						stores.Stores.ArrivalStore.Counters.Error++
-					} else {
-						if ProcessStores {
-							stores.Stores.ArrivalStore.ProcessArrival(arrival)
-						}
-
-						log.Debug().
-							Str("ProductID", arrival.ProductID).
-							Str("ArrivalID", arrival.ID).
-							Msg("Arrival received")
-					}
-
-				case strings.HasPrefix(envelope, envelopes["services"]):
-					service, err := parsers.ParseRitMessage(message)
-
-					if err != nil {
-						log.Error().Err(err).Msg("Could not parse service message")
-						stores.Stores.ServiceStore.Counters.Error++
-					} else {
-						if ProcessStores {
-							stores.Stores.ServiceStore.ProcessService(service)
-						}
-						if ArchiveServices {
-							archiver.ProcessService(service)
-						}
-
-						log.Debug().
-							Str("ProductID", service.ProductID).
-							Str("ServiceID", service.ID).
-							Msg("Service received")
-					}
-
-				default:
-					log.Warn().
-						Str("envelope", envelope).
-						Msg("Unknown envelope")
+			for key, prefix := range envelopes {
+				if prefix != "" && strings.HasPrefix(envelope, prefix) {
+					system = key
 				}
 			}
+
+			if system == "" {
+				log.Warn().
+					Str("envelope", envelope).
+					Msg("Unknown envelope")
+				continue
+			}
+
+			processMessage(system, msg[1])
 		}
+	}
+}
+
+// processMessage decompresses, parses and processes a single message
+func processMessage(system string, data []byte) {
+	message, err := gunzip(data)
+
+	if err != nil {
+		log.Error().
+			Err(err).
+			Str("system", system).
+			Str("message", string(data)).
+			Msg("Error decompressing message. Message ignored")
+		return
+	}
+
+	switch system {
+	case "departures":
+		departure, err := parsers.ParseDvsMessage(message)
+
+		if err != nil {
+			log.Error().Err(err).Msg("Could not parse departure message")
+			stores.Stores.DepartureStore.Counters.Error++
+			return
+		}
+
+		if ProcessStores {
+			stores.Stores.DepartureStore.ProcessDeparture(departure)
+		}
+
+		log.Debug().
+			Str("ProductID", departure.ProductID).
+			Str("DepartureID", departure.ID).
+			Msg("Departure received")
+
+	case "arrivals":
+		arrival, err := parsers.ParseDasMessage(message)
+
+		if err != nil {
+			log.Error().Err(err).Msg("Could not parse arrival message")
+			stores.Stores.ArrivalStore.Counters.Error++
+			return
+		}
+
+		if ProcessStores {
+			stores.Stores.ArrivalStore.ProcessArrival(arrival)
+		}
+
+		log.Debug().
+			Str("ProductID", arrival.ProductID).
+			Str("ArrivalID", arrival.ID).
+			Msg("Arrival received")
+
+	case "services":
+		service, err := parsers.ParseRitMessage(message)
+
+		if err != nil {
+			log.Error().Err(err).Msg("Could not parse service message")
+			stores.Stores.ServiceStore.Counters.Error++
+			return
+		}
+
+		if ProcessStores {
+			stores.Stores.ServiceStore.ProcessService(service)
+		}
+		if ArchiveServices {
+			archiver.ProcessService(service)
+		}
+
+		log.Debug().
+			Str("ProductID", service.ProductID).
+			Str("ServiceID", service.ID).
+			Msg("Service received")
 	}
 }
 
 func gunzip(data []byte) (io.Reader, error) {
 	buf := bytes.NewBuffer(data)
 	reader, err := gzip.NewReader(buf)
-	defer reader.Close()
 
 	if err != nil {
 		return nil, err
 	}
+
+	defer reader.Close()
 
 	buf3 := new(bytes.Buffer)
 	buf3.ReadFrom(reader)

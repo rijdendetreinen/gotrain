@@ -108,6 +108,57 @@ The archive function allows you to store all data to an archive for further
 processing or analysis at a later time. When running `gotrain archiver`,
 GoTrain simply pushes all received services to a Redis queue (in JSON format).
 
+Replaying missed messages with NATS (experimental)
+--------------------------------------------------
+
+The ZeroMQ server sends every message only once. A server that is restarted misses messages, and
+needs approximately 80 minutes before its data is complete again.
+
+To prevent this, `gotrain-bridge` can forward all messages to [NATS JetStream](https://docs.nats.io/),
+which retains them for a couple of hours:
+
+```
+ZeroMQ server --> gotrain-bridge (1 or more) --> NATS --> gotrain server (1 or more)
+                                                      --> gotrain archiver
+```
+
+1. Start a NATS server with JetStream, see `config/nats-server.example.conf`.
+2. Start `gotrain-bridge`.
+3. Set `source.type` to `nats` (or `SOURCE_TYPE=nats`) and `nats.url` for your servers and archiver, and start them
+   as usual.
+
+### Bridge
+
+The bridge is a small, separate program. It does not have to run on the same machine as GoTrain or NATS:
+
+```
+go build ./cmd/gotrain-bridge
+SOURCE_SERVER=tcp://pubsub.besteffort.ndovloket.nl:7664 NATS_URL=nats://127.0.0.1:4222 ./gotrain-bridge
+```
+
+Or with Docker: `docker build --target bridge -t gotrain-bridge .`
+
+You can also use a config file, see `config/bridge.example.yaml`.
+
+Run two bridges on different machines to prevent gaps when one of them is restarted. Duplicate messages are
+filtered. Connect the bridges directly to the NDOV server: when there is another proxy in between, the bridge can't
+detect that the proxy has lost its connection.
+
+### Server
+
+Servers first process the history, and then continue with new messages. The bridges also record for which periods they
+were connected. The status of a server is therefore `UP` as soon as it has all messages for the last 70 minutes, and
+`RECOVERING` when messages are missing.
+
+### Archiver
+
+NATS remembers which services have been archived, so the archiver continues where it left off after a restart. When
+Redis is unavailable, the archiver waits until it is back. It doesn't miss any services as long as it is
+back within the retention period (by default 72 hours).
+
+The first time, the archiver starts with the services of the last hour (`archive.replay`). Services which were already
+archived through ZeroMQ are then archived twice. This may also happen with the last service after a crash.
+
 Prometheus
 ----------
 

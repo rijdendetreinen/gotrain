@@ -1,5 +1,16 @@
 builds:
-- env:
+- id: gotrain
+  binary: gotrain
+  env:
+  - CGO_ENABLED=1
+  goos:
+    - linux
+  goarch:
+    - amd64
+- id: gotrain-bridge
+  main: ./cmd/gotrain-bridge
+  binary: gotrain-bridge
+  env:
   - CGO_ENABLED=1
   goos:
     - linux
@@ -12,6 +23,8 @@ archives:
     - LICENSE.txt
     - README.md
     - config/example.yaml
+    - config/bridge.example.yaml
+    - config/nats-server.example.conf
 checksum:
   name_template: 'checksums.txt'
 changelog:

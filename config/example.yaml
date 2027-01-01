@@ -1,5 +1,8 @@
 ---
 source:
+  # zmq (default): connect to the ZeroMQ server directly
+  # nats: receive messages through NATS, including recent history. Requires gotrain-bridge
+  #type: nats
   server: tcp://127.0.0.01:12345
   envelopes:
     arrivals: "/RIG/InfoPlusDASInterface4"
@@ -11,10 +14,18 @@ stores:
   location: /var/cache/gotrain
 #lines:
 #  presentation_file: /etc/gotrain/line_presentation.csv
+#nats:
+#  url: nats://127.0.0.1:4222
+#  credentials: /etc/gotrain/nats.creds
+#  replay: # History to process when the server is started
+#    arrivals: 4h
+#    departures: 4h
+#    services: 48h
 archive:
   address: :6379
   password: ""
   db: 0
+  #replay: 1h # History to archive when the archiver uses NATS for the first time
 prometheus:
   enabled: true
   address: :2121
