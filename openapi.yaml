@@ -308,6 +308,7 @@ components:
       properties:
         arrival_time:
           type: string
+          nullable: true
           format: date-time
         cancelled:
           type: boolean
@@ -337,20 +338,25 @@ components:
           description: Name of the service, or `null` when the service has no name
         origin_actual:
           type: string
+          nullable: true
           example: Amsterdam Centraal
         origin_actual_codes:
           type: array
+          nullable: true
           items:
             type: string
             example: ASD
         origin_planned:
           type: string
+          nullable: true
           example: Alkmaar
         platform_actual:
           type: string
+          nullable: true
           example: 14
         platform_planned:
           type: string
+          nullable: true
           example: 13a
         platform_changed:
           type: boolean
@@ -386,6 +392,7 @@ components:
           example: IC
         via:
           type: string
+          nullable: true
           example: Haarlem, Schiphol
 
     Departure:
@@ -401,17 +408,21 @@ components:
           minimum: 0
         departure_time:
           type: string
+          nullable: true
           format: date-time
         destination_actual:
           type: string
+          nullable: true
           example: Amsterdam Centraal
         destination_actual_codes:
           type: array
+          nullable: true
           items:
             type: string
             example: ASD
         destination_planned:
           type: string
+          nullable: true
           example: Alkmaar
         line_number:
           type: string
@@ -434,9 +445,11 @@ components:
           description: Name of the service, or `null` when the service has no name
         platform_actual:
           type: string
+          nullable: true
           example: 14
         platform_planned:
           type: string
+          nullable: true
           example: 13a
         platform_changed:
           type: boolean
@@ -477,6 +490,7 @@ components:
           example: IC
         via:
           type: string
+          nullable: true
           example: Haarlem, Schiphol
         wings:
           type: array
@@ -511,6 +525,7 @@ components:
                 example: Den Haag Centraal
               number:
                 type: string
+                nullable: true
                 example: "4024"
               position:
                 type: integer
@@ -550,11 +565,13 @@ components:
                 minimum: 0
               arrival_platform:
                 type: string
+                nullable: true
                 example: "8"
               arrival_platform_changed:
                 type: boolean
               arrival_time:
                 type: string
+                nullable: true
                 format: date-time
               assistance_available:
                 type: boolean
@@ -565,11 +582,13 @@ components:
                 minimum: 0
               departure_platform:
                 type: string
+                nullable: true
                 example: "8"
               departure_platform_changed:
                 type: boolean
               departure_time:
                 type: string
+                nullable: true
                 format: date-time
 
     Service:
@@ -621,12 +640,15 @@ components:
                       minimum: 0
                     arrival_platform_actual:
                       type: string
+                      nullable: true
                       example: "8"
                     arrival_platform_planned:
                       type: string
+                      nullable: true
                       example: "7"
                     arrival_time:
                       type: string
+                      nullable: true
                       format: date-time
                     assistance_available:
                       type: boolean
@@ -637,12 +659,15 @@ components:
                       minimum: 0
                     departure_platform_actual:
                       type: string
+                      nullable: true
                       example: "8"
                     departure_platform_planned:
                       type: string
+                      nullable: true
                       example: "7"
                     departure_time:
                       type: string
+                      nullable: true
                       format: date-time
                     do_not_board:
                       type: boolean
@@ -665,6 +690,7 @@ components:
                             example: GVC
                           number:
                             type: string
+                            nullable: true
                             example: "4024"
                           position:
                             type: integer
@@ -796,6 +822,9 @@ components:
             duplicate:
               type: integer
               minimum: 0
+            outdated:
+              type: integer
+              minimum: 0
             too_late:
               type: integer
               minimum: 0
@@ -810,4 +839,5 @@ components:
         average_messages:
           type: number
           format: float
-          minimum: 0
+          minimum: -1
+          description: Average number of processed messages per second, or `-1` when there is not enough data yet
