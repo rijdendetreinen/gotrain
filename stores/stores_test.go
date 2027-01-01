@@ -301,7 +301,17 @@ func TestNightDowntimeThreshold(t *testing.T) {
 		minAvg float64
 	}{
 		{time.Date(2019, time.January, 1, 13, 40, 0, 0, time.UTC), 12.34},
-		{time.Date(2019, time.January, 1, 1, 40, 0, 0, time.UTC), 12.34},
+		{time.Date(2019, time.January, 2, 1, 40, 0, 0, time.UTC), 12.34},
+		// No minimum between December 31, 20:00 and January 1, 02:00:
+		{time.Date(2018, time.December, 30, 23, 0, 0, 0, time.UTC), 12.34},
+		{time.Date(2018, time.December, 31, 1, 0, 0, 0, time.UTC), 12.34},
+		{time.Date(2018, time.December, 31, 19, 59, 59, 0, time.UTC), 12.34},
+		{time.Date(2018, time.December, 31, 20, 0, 0, 0, time.UTC), 0},
+		{time.Date(2018, time.December, 31, 23, 59, 59, 0, time.UTC), 0},
+		{time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC), 0},
+		{time.Date(2019, time.January, 1, 1, 59, 59, 0, time.UTC), 0},
+		{time.Date(2019, time.January, 1, 2, 0, 0, 0, time.UTC), 4.56},
+		{time.Date(2019, time.January, 31, 20, 0, 0, 0, time.UTC), 12.34},
 		{time.Date(2019, time.January, 1, 2, 40, 0, 0, time.UTC), 4.56},
 		{time.Date(2019, time.January, 1, 4, 0, 0, 0, time.UTC), 4.56},
 		{time.Date(2019, time.January, 1, 5, 0, 0, 0, time.UTC), 12.34},
@@ -312,6 +322,37 @@ func TestNightDowntimeThreshold(t *testing.T) {
 
 		if table.minAvg != minAvg {
 			t.Errorf("Wrong min avg @ %s: expected %f, received: %f", table.time, table.minAvg, minAvg)
+		}
+	}
+}
+
+func TestNewYearsEveStatus(t *testing.T) {
+	var store Store
+
+	store.ResetStatus()
+	store.DowntimeDetection.MinAverage = float64(1) / 60
+	store.DowntimeDetection.MinAverageNight = float64(1) / 600
+	store.DowntimeDetection.NightStartHour = 2
+	store.DowntimeDetection.NightEndHour = 5
+	store.Status = StatusUp
+
+	// Not receiving any messages at all:
+	store.MessagesAverage = 0
+
+	tables := []struct {
+		time   time.Time
+		status string
+	}{
+		{time.Date(2018, time.December, 31, 20, 0, 0, 0, time.UTC), StatusUp},
+		{time.Date(2019, time.January, 1, 1, 59, 59, 0, time.UTC), StatusUp},
+		{time.Date(2019, time.January, 1, 2, 0, 0, 0, time.UTC), StatusDown},
+	}
+
+	for _, table := range tables {
+		store.updateStatus(table.time)
+
+		if store.Status != table.status {
+			t.Errorf("Status @ %s should be %s, but is %s", table.time, table.status, store.Status)
 		}
 	}
 }

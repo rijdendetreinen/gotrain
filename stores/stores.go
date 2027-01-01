@@ -72,12 +72,25 @@ type Measurement struct {
 }
 
 // CurrentMinimumAverage returns the minimum average, based on the current time
-func (downtimeDetection DowntimeDetectionConfig) CurrentMinimumAverage(time time.Time) float64 {
-	if time.Hour() >= downtimeDetection.NightStartHour && time.Hour() < downtimeDetection.NightEndHour {
+func (downtimeDetection DowntimeDetectionConfig) CurrentMinimumAverage(currentTime time.Time) float64 {
+	if isNewYearsEve(currentTime) {
+		return 0
+	}
+
+	if currentTime.Hour() >= downtimeDetection.NightStartHour && currentTime.Hour() < downtimeDetection.NightEndHour {
 		return downtimeDetection.MinAverageNight
 	}
 
 	return downtimeDetection.MinAverage
+}
+
+// isNewYearsEve returns whether the time is between December 31, 20:00 and January 1, 02:00.
+// Almost no trains are running during this period, so receiving no messages does not indicate downtime.
+func isNewYearsEve(currentTime time.Time) bool {
+	_, month, day := currentTime.Date()
+
+	return (month == time.December && day == 31 && currentTime.Hour() >= 20) ||
+		(month == time.January && day == 1 && currentTime.Hour() < 2)
 }
 
 // ResetCounters resets all store counters
